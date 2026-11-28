@@ -2,6 +2,7 @@
 
 import React, { useState, useSyncExternalStore } from "react";
 import { MemoryNote, type NoteEdgeStyle, type NotePaperShade } from "@/components/scrapbook/MemoryNote";
+import { LeInviteOpening } from "@/components/ui/le-invite-scroll-to-unwrap";
 import { INITIAL_WALL_NOTES, WALL_INTRO, type WallNote } from "@/data/wall";
 
 const STORAGE_KEY = "aiml-farewell-wall-notes-v1";
@@ -95,7 +96,7 @@ export function TheWallSection() {
     <section
       id="the-wall"
       aria-labelledby="wall-heading"
-      className="relative scroll-mt-14 overflow-hidden bg-navy px-5 py-24 sm:px-10 sm:py-32 text-cream"
+      className="relative scroll-mt-14 overflow-x-clip bg-navy px-5 pt-24 pb-12 sm:px-10 sm:pt-32 sm:pb-16 text-cream"
     >
       <div
         aria-hidden="true"
@@ -185,6 +186,15 @@ export function TheWallSection() {
             </div>
           ))}
         </div>
+      </div>
+
+      {/* Scroll-to-unwrap closing letter inside The Wall */}
+      <div className="relative z-10 mt-16 sm:mt-24 -mx-5 sm:-mx-10">
+        <LeInviteOpening
+          id="the-wall-letter"
+          theme="dark"
+          fontFamily="var(--font-cormorant), Georgia, serif"
+        />
       </div>
     </section>
   );

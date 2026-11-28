@@ -7,7 +7,8 @@ import { Navbar, type NavSection } from "@/components/Navbar";
 import { YearbookSection } from "@/components/YearbookSection";
 import { MemoriesSection } from "@/components/MemoriesSection";
 import { TheWallSection } from "@/components/TheWallSection";
-import { ClosingExperience } from "@/components/ClosingExperience";
+
+const SECTION_IDS: NavSection[] = ["yearbook", "memories", "the-wall"];
 
 export default function Home() {
   const [isExitingCover, setIsExitingCover] = useState(false);
@@ -27,9 +28,25 @@ export default function Home() {
     };
   }, [hasEntered]);
 
-  // Initialize Lenis smooth scroll after entering the memory book
+  // Initialize Lenis smooth scroll and track active section accurately
   useEffect(() => {
     if (!hasEntered) return;
+
+    const updateActiveSection = () => {
+      const marker = window.innerHeight * 0.35;
+      let current: NavSection = "yearbook";
+
+      for (const id of SECTION_IDS) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= marker) {
+          current = id;
+        }
+      }
+
+      setActiveSection((prev) => (prev === current ? prev : current));
+    };
 
     const lenis = new Lenis({
       duration: 1.25,
@@ -39,6 +56,10 @@ export default function Home() {
     });
 
     lenisRef.current = lenis;
+    lenis.on("scroll", updateActiveSection);
+    window.addEventListener("scroll", updateActiveSection, { passive: true });
+    window.addEventListener("resize", updateActiveSection, { passive: true });
+    updateActiveSection();
 
     let rafId = 0;
     function raf(time: number) {
@@ -49,36 +70,11 @@ export default function Home() {
 
     return () => {
       cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", updateActiveSection);
+      window.removeEventListener("resize", updateActiveSection);
       lenis.destroy();
       lenisRef.current = null;
     };
-  }, [hasEntered]);
-
-  // Track active section in the minimal navbar
-  useEffect(() => {
-    if (!hasEntered) return;
-
-    const sectionIds: NavSection[] = ["yearbook", "memories", "the-wall"];
-    const elements = sectionIds
-      .map((id) => document.getElementById(id))
-      .filter((el): el is HTMLElement => el !== null);
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setActiveSection(entry.target.id as NavSection);
-          }
-        }
-      },
-      {
-        rootMargin: "-35% 0px -50% 0px",
-        threshold: 0.05,
-      }
-    );
-
-    elements.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
   }, [hasEntered]);
 
   const handleBeginJourney = () => {
@@ -93,6 +89,7 @@ export default function Home() {
   const handleNavigate = (id: NavSection) => {
     const el = document.getElementById(id);
     if (!el) return;
+    setActiveSection(id);
     if (lenisRef.current) {
       lenisRef.current.scrollTo(el, { offset: 0, duration: 1.3 });
     } else {
@@ -123,7 +120,6 @@ export default function Home() {
         <YearbookSection />
         <MemoriesSection />
         <TheWallSection />
-        <ClosingExperience />
       </main>
     </>
   );
