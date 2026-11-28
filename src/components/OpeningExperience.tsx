@@ -21,7 +21,7 @@ export function OpeningExperience({
           : "translate-y-0 scale-100 opacity-100"
       }`}
     >
-      {/* Cherry blossom atmospheric background */}
+      {/* Cherry blossom atmospheric background with velvety matte finish */}
       <div
         aria-hidden="true"
         className="animate-bg-reveal pointer-events-none absolute inset-0"
@@ -30,13 +30,15 @@ export function OpeningExperience({
         <img
           src="/images/opening/cherry-blossom.jpg"
           alt=""
-          className="h-full w-full object-cover object-center opacity-75 blur-[1px] brightness-[0.82] contrast-[0.95] saturate-[0.85]"
+          className="h-full w-full object-cover object-center opacity-70 blur-[1.5px] brightness-[0.84] contrast-[0.86] saturate-[0.75]"
         />
-        {/* Deep navy atmospheric wash for readability & matte depth */}
-        <div className="absolute inset-0 bg-gradient-to-b from-navy-deep/75 via-navy/55 to-navy-deep/90" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(11,31,58,0.28)_0%,rgba(7,21,40,0.82)_100%)]" />
-        {/* Natural 35mm film grain */}
-        <div className="film-grain absolute inset-0 opacity-75 mix-blend-overlay" />
+        {/* Flat matte paper/ink wash to lift blacks and remove digital gloss */}
+        <div className="absolute inset-0 bg-[#0D213B]/45 mix-blend-multiply" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#0B1C33]/75 via-[#102642]/50 to-[#09182C]/88" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(245,230,211,0.04)_0%,rgba(7,21,40,0.78)_100%)]" />
+        {/* Tactile matte paper & 35mm film grain */}
+        <div className="paper-texture absolute inset-0 opacity-65" />
+        <div className="film-grain absolute inset-0 opacity-90 mix-blend-soft-light" />
       </div>
 
       {/* Centered editorial composition */}

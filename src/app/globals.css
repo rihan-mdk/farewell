@@ -27,7 +27,6 @@
 }
 
 html {
-  scroll-behavior: smooth;
   background-color: var(--navy);
   color: var(--navy);
 }

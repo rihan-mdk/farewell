@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import Lenis from "lenis";
 import { OpeningExperience } from "@/components/OpeningExperience";
 import { Navbar, type NavSection } from "@/components/Navbar";
 import { YearbookSection } from "@/components/YearbookSection";
@@ -12,6 +13,7 @@ export default function Home() {
   const [isExitingCover, setIsExitingCover] = useState(false);
   const [hasEntered, setHasEntered] = useState(false);
   const [activeSection, setActiveSection] = useState<NavSection>("yearbook");
+  const lenisRef = useRef<Lenis | null>(null);
 
   // Lock background scrolling until the user opens the memory book
   useEffect(() => {
@@ -22,6 +24,33 @@ export default function Home() {
     }
     return () => {
       document.body.style.overflow = "";
+    };
+  }, [hasEntered]);
+
+  // Initialize Lenis smooth scroll after entering the memory book
+  useEffect(() => {
+    if (!hasEntered) return;
+
+    const lenis = new Lenis({
+      duration: 1.25,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smoothWheel: true,
+      touchMultiplier: 1.5,
+    });
+
+    lenisRef.current = lenis;
+
+    let rafId = 0;
+    function raf(time: number) {
+      lenis.raf(time);
+      rafId = requestAnimationFrame(raf);
+    }
+    rafId = requestAnimationFrame(raf);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      lenis.destroy();
+      lenisRef.current = null;
     };
   }, [hasEntered]);
 
@@ -61,6 +90,16 @@ export default function Home() {
     }, 900);
   };
 
+  const handleNavigate = (id: NavSection) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(el, { offset: 0, duration: 1.3 });
+    } else {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
+
   return (
     <>
       {!hasEntered && (
@@ -70,7 +109,11 @@ export default function Home() {
         />
       )}
 
-      <Navbar visible={hasEntered || isExitingCover} activeSection={activeSection} />
+      <Navbar
+        visible={hasEntered || isExitingCover}
+        activeSection={activeSection}
+        onNavigate={handleNavigate}
+      />
 
       <main
         className={`flex-1 transition-opacity duration-1000 ${
