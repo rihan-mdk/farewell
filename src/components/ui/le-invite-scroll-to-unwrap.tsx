@@ -76,7 +76,7 @@ const STATIONERY_CSS = `
 .li-stage-footer button{border:0;border-bottom:1px solid rgba(216,196,172,0.45);background:transparent;color:#F5E6D3;padding:8px 0;font-size:11px;letter-spacing:.2em;text-transform:uppercase;cursor:pointer;transition:opacity .25s ease}
 .li-stage-footer button:hover{opacity:.78}
 .li-stage-footer .li-replay{display:none}
-.li-opening[data-complete="true"] .li-scroll-cue,.li-opening[data-complete="true"] .li-skip{display:none}
+.li-opening[data-complete="true"] .li-scroll-cue{display:none}
 .li-opening[data-complete="true"] .li-stage-footer{justify-content:center}
 .li-opening[data-complete="true"] .li-replay{display:block}
 @keyframes li-pulse{0%,20%{transform:translateX(-100%)}70%,100%{transform:translateX(100%)}}
@@ -90,7 +90,7 @@ const STATIONERY_CSS = `
 @media(prefers-reduced-motion:reduce){
   .li-opening{height:auto;padding:48px 0}
   .li-stage{position:relative;height:100svh;min-height:560px}
-  .li-envelope,.li-table-shadow,.li-stage-heading p,.li-scroll-cue,.li-skip,.li-replay{display:none!important}
+  .li-envelope,.li-table-shadow,.li-stage-heading p,.li-scroll-cue,.li-replay{display:none!important}
   .li-cue-line i{animation:none}
 }
 .li-opening[data-complete="true"] .li-card{will-change:auto}
@@ -1151,7 +1151,6 @@ function mountEnvelope(section) {
   const shadow = section.querySelector('.li-table-shadow');
   const cue = section.querySelector('.li-scroll-cue');
   const heading = section.querySelector('.li-stage-heading p');
-  const skip = section.querySelector('.li-skip');
   const replay = section.querySelector('.li-replay');
   const media = matchMedia('(prefers-reduced-motion: reduce)');
   let ribbon=null;
@@ -1209,14 +1208,14 @@ function mountEnvelope(section) {
   function schedule(){if(!frame)frame=requestAnimationFrame(render);}
   function measure(){width=stage.clientWidth;height=stage.clientHeight;start=section.getBoundingClientRect().top+window.scrollY;travel=Math.max(1,(section.offsetHeight-height)/(1+SCROLL_EXTENSION));schedule();}
   function goTo(p){window.scrollTo({top:start+travel*scrollClock(p),behavior:media.matches?'instant':'smooth'});}
-  const onSkip=()=>goTo(.965),onReplay=()=>goTo(0);
-  skip.addEventListener('click',onSkip);replay.addEventListener('click',onReplay);
+  const onReplay=()=>goTo(0);
+  replay.addEventListener('click',onReplay);
   window.addEventListener('scroll',schedule,{passive:true});
   window.addEventListener('resize',measure,{passive:true});
   media.addEventListener('change',measure);
   const observer=new ResizeObserver(measure);observer.observe(section);observer.observe(stage);
   measure();
-  return()=>{disposed=true;overlay?.dispose();ribbon?.dispose();cancelAnimationFrame(frame);observer.disconnect();window.removeEventListener('scroll',schedule);window.removeEventListener('resize',measure);media.removeEventListener('change',measure);skip.removeEventListener('click',onSkip);replay.removeEventListener('click',onReplay);};
+  return()=>{disposed=true;overlay?.dispose();ribbon?.dispose();cancelAnimationFrame(frame);observer.disconnect();window.removeEventListener('scroll',schedule);window.removeEventListener('resize',measure);media.removeEventListener('change',measure);replay.removeEventListener('click',onReplay);};
 }
 
 return { mountEnvelope };
@@ -1343,7 +1342,6 @@ export function LeInviteOpening({
             Scroll slowly to unwrap
             <span className="li-cue-line" aria-hidden="true"><i /></span>
           </span>
-          <button className="li-skip" type="button">Read the letter</button>
           <button className="li-replay" type="button">Experience it again</button>
         </div>
       </div>
