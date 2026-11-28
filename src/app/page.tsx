@@ -15,6 +15,30 @@ export default function Home() {
   const [hasEntered, setHasEntered] = useState(false);
   const [activeSection, setActiveSection] = useState<NavSection>("yearbook");
   const lenisRef = useRef<Lenis | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  // Attempt background audio playback on mount or first user interaction
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    audio.volume = 0.65;
+
+    const tryPlay = () => {
+      if (!audio.paused) return;
+      void audio.play().catch(() => {
+        // Browser blocked autoplay before user gesture; handled on click
+      });
+    };
+
+    tryPlay();
+    window.addEventListener("pointerdown", tryPlay, { once: true });
+    window.addEventListener("keydown", tryPlay, { once: true });
+
+    return () => {
+      window.removeEventListener("pointerdown", tryPlay);
+      window.removeEventListener("keydown", tryPlay);
+    };
+  }, []);
 
   // Lock background scrolling until the user opens the memory book
   useEffect(() => {
@@ -78,6 +102,9 @@ export default function Home() {
   }, [hasEntered]);
 
   const handleBeginJourney = () => {
+    if (audioRef.current && audioRef.current.paused) {
+      void audioRef.current.play().catch(() => {});
+    }
     if (isExitingCover) return;
     setIsExitingCover(true);
     window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
@@ -99,6 +126,14 @@ export default function Home() {
 
   return (
     <>
+      <audio
+        ref={audioRef}
+        src="/bg_audio.mpeg"
+        loop
+        preload="auto"
+        aria-hidden="true"
+      />
+
       {!hasEntered && (
         <OpeningExperience
           onBegin={handleBeginJourney}
