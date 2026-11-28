@@ -874,7 +874,7 @@ function makeVellumInk(fontFamily) {
   context.fillStyle = '#3c3b36';
   context.fillText('23 — 26', 200, 312);
   context.font = `400 10.5px ${fontFamily}`;
-  context.fillStyle = '#555249';
+  context.fillStyle = 'rgba(85, 82, 73, 0.38)';
   context.fillText('For our seniors, with love.', 200, 342);
   return canvas;
 }
